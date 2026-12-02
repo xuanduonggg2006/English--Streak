@@ -22,9 +22,23 @@ def get_state():
 
     info = get_streak_info()
 
+    with get_connection() as conn:
+        rows = conn.execute(
+            "SELECT activity_date, sentence, recovered FROM activities ORDER BY activity_date DESC"
+        ).fetchall()
+
+    activities = [
+        {
+            "activity_date": row["activity_date"],
+            "sentence": row["sentence"] or "",
+            "recovered": bool(row["recovered"]),
+        }
+        for row in rows
+    ]
+
     return jsonify({
         "success": True,
-        **info
+        "activities": activities
     })
 
 
