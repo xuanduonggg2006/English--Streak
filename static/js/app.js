@@ -1,4 +1,3 @@
-
 const speakButton = document.getElementById("speak-button");
 
 const transcript = document.getElementById("transcript");
@@ -40,11 +39,10 @@ async function loadData() {
     renderRewards(data.best_streak);
 
     loadMonthStats(data.dates);
-    
-    renderSentenceHistory(data.activities);
-    }  
 
-     
+    renderSentenceHistory(data.activities);
+}
+
 
 // Tính số ngày học trong tháng hiện tại
 function loadMonthStats(dates) {
@@ -250,6 +248,7 @@ speakButton.addEventListener("click", startSpeaking);
 // ==================================
 
 const STORAGE_KEY = "english_streak_focus_v2";
+const MAX_BACKGROUND_GAP_SECONDS = 4 * 60 * 60; // Chặn cộng dồn quá dài nếu máy ngủ đông qua nhiều giờ
 
 const milestones = [
     {
@@ -372,7 +371,7 @@ function updateFocusUI() {
     document.getElementById("focus-status").textContent =
         document.visibilityState === "visible"
             ? "● Đang tập trung"
-            : "● Tạm dừng";
+            : "● Chạy nền (khác tab)";
 }
 
 function showFocusReward(milestone) {
@@ -412,21 +411,31 @@ function closeTimeToast() {
 function updateFocusTimer() {
     const now = Date.now();
 
-    if (document.visibilityState === "visible") {
-        const elapsed = (now - lastFocusTime) / 1000;
+    // Reset mốc thời gian nếu sang ngày mới
+    if (focusData.date !== getTodayKey()) {
+        focusData = {
+            date: getTodayKey(),
+            seconds: 0,
+            xp: 0,
+            claimed: []
+        };
+        lastFocusTime = now;
+        updateFocusUI();
+        saveFocusData();
+        return;
+    }
 
-        // Chỉ chấp nhận khoảng thời gian ngắn giữa hai lần cập nhật.
-        // Tránh cộng thời gian khi máy tính ngủ hoặc trình duyệt bị treo.
-        if (elapsed > 0 && elapsed <= 3) {
-            const oldWholeMinutes = Math.floor(focusData.seconds / 60);
+    const elapsed = (now - lastFocusTime) / 1000;
 
-            focusData.seconds += elapsed;
+    if (elapsed > 0 && elapsed <= MAX_BACKGROUND_GAP_SECONDS) {
+        const oldWholeMinutes = Math.floor(focusData.seconds / 60);
 
-            const newWholeMinutes = Math.floor(focusData.seconds / 60);
+        focusData.seconds += elapsed;
 
-            // Mỗi phút tập trung được 1 XP.
-            focusData.xp += newWholeMinutes - oldWholeMinutes;
-        }
+        const newWholeMinutes = Math.floor(focusData.seconds / 60);
+
+        // Mỗi phút tập trung được 1 XP.
+        focusData.xp += newWholeMinutes - oldWholeMinutes;
     }
 
     lastFocusTime = now;
@@ -437,11 +446,11 @@ function updateFocusTimer() {
 }
 
 document.addEventListener("visibilitychange", () => {
-    lastFocusTime = Date.now();
-    updateFocusUI();
+    updateFocusTimer();
 });
 
 setInterval(updateFocusTimer, 1000);
+
 function updateVietnamClock() {
   const el = document.getElementById("vn-datetime");
   if (!el) return;
@@ -464,6 +473,7 @@ updateVietnamClock();
 setInterval(updateVietnamClock, 1000);
 
 updateFocusUI();
+
 function renderSentenceHistory(activities = []) {
   const listEl = document.getElementById("sentence-history-list");
   if (!listEl) return;
@@ -487,5 +497,6 @@ function renderSentenceHistory(activities = []) {
     })
     .join("");
 }
+
 // Tải dữ liệu khi mở website
 loadData();
