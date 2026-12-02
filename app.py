@@ -37,8 +37,9 @@ def get_state():
     ]
 
     return jsonify({
-        "success": True,
-        "activities": activities
+    "success": True,
+    **info,
+    "activities": activities
     })
 
 
