@@ -461,6 +461,28 @@ updateVietnamClock();
 setInterval(updateVietnamClock, 1000);
 
 updateFocusUI();
+function renderSentenceHistory(activities = []) {
+  const listEl = document.getElementById("sentence-history-list");
+  if (!listEl) return;
 
+  if (!Array.isArray(activities) || activities.length === 0) {
+    listEl.innerHTML = '<li class="history-empty">Chưa có câu nào được lưu.</li>';
+    return;
+  }
+
+  listEl.innerHTML = activities
+    .map((item) => {
+      const dateText = item.activity_date || "";
+      const sentenceText = item.sentence ? `"${item.sentence}"` : "(Không có nội dung câu)";
+      const badgeText = item.recovered ? " · Khôi phục" : "";
+      return `
+        <li class="history-item">
+          <span class="history-date">${dateText}${badgeText}</span>
+          <p class="history-sentence">${sentenceText}</p>
+        </li>
+      `;
+    })
+    .join("");
+}
 // Tải dữ liệu khi mở website
 loadData();

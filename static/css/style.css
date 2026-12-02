@@ -341,3 +341,34 @@ footer {
     color: #888;
     font-size: 12px;
 }
+.history-card {
+  margin-top: 20px;
+  padding: 16px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+#sentence-history-list {
+  list-style: none;
+  padding: 0;
+  margin: 12px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.history-item {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.15);
+}
+
+.history-date {
+  font-size: 0.85rem;
+  opacity: 0.75;
+}
+
+.history-sentence {
+  margin: 4px 0 0;
+  font-weight: 500;
+}
