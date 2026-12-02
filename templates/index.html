@@ -1,0 +1,152 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>English Streak</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+<div id="time-toast" class="time-toast">
+    <div id="time-toast-icon"></div>
+    <h2 id="time-toast-title"></h2>
+    <p id="time-toast-message"></p>
+    <button onclick="closeTimeToast()">Tiếp tục học</button>
+</div>
+
+<div class="container">
+
+    <header class="header">
+        <div class="logo">✦ English Streak</div>
+        <div class="subtitle">Your little English journey</div>
+    </header>
+
+    <main>
+
+        <section class="hero">
+            <p>YOUR CURRENT STREAK</p>
+
+            <div class="streak">
+                <span id="streak-count">0</span>
+                🔥
+            </div>
+
+            <h2>Ngày liên tiếp</h2>
+
+            <p id="streak-message">
+                Mọi hành trình bắt đầu từ một câu nói.
+            </p>
+
+            <div class="best">
+                Kỷ lục: <strong id="best-streak">0</strong> ngày
+            </div>
+        </section>
+
+
+        <section class="task card">
+        <!-- FOCUS TIMER -->
+        <section class="focus-panel">
+            <div id="vn-datetime">Đang tải giờ Việt Nam...</div>
+            <div class="focus-heading">
+                <span>⏱️ THỜI GIAN TẬP TRUNG</span>
+                <span class="focus-status" id="focus-status">
+                    ● Đang chờ
+                </span>
+            </div>
+
+            <div class="focus-timer" id="focus-timer">
+                00:00:00
+            </div>
+
+            <p>Thời gian học tiếng Anh hôm nay</p>
+
+            <div class="focus-divider"></div>
+
+            <div class="xp-heading">
+                <span>⭐ ĐIỂM KINH NGHIỆM</span>
+                <strong id="xp-total">0 XP</strong>
+            </div>
+
+            <div class="xp-progress">
+                <div id="xp-progress-fill"></div>
+            </div>
+
+            <div class="xp-footer">
+                <span id="level-name">Level 1 - Beginner</span>
+                <span id="xp-next">0 / 100 XP</span>
+            </div>
+        </section>    
+
+            <h2>Nhiệm vụ hôm nay</h2>
+
+            <p>Nói một câu tiếng Anh bất kỳ để giữ chuỗi.</p>
+
+            <div class="example">
+                "I want to improve my English every day."
+            </div>
+
+            <button id="speak-button">
+                🎙 Bắt đầu nói tiếng Anh
+            </button>
+
+            <p id="transcript">
+                Câu bạn nói sẽ xuất hiện ở đây...
+            </p>
+
+            <p id="message"></p>
+
+        </section>
+
+
+        <section class="card stats">
+
+            <h2>Thống kê của bạn</h2>
+
+            <div class="stats-grid">
+                <div>
+                    <strong id="recovery-used">0</strong>
+                    <p>Lượt khôi phục đã dùng</p>
+                </div>
+
+                <div>
+                    <strong id="recovery-remaining">4</strong>
+                    <p>Lượt còn lại</p>
+                </div>
+
+                <div>
+                    <strong id="month-days">0</strong>
+                    <p>Ngày đã học tháng này</p>
+                </div>
+            </div>
+
+        </section>
+
+
+        <section class="card">
+            <h2>Lịch sử học tập</h2>
+            <div id="calendar" class="calendar"></div>
+        </section>
+
+
+        <section class="card">
+            <h2>Phần thưởng 🏆</h2>
+            <div id="rewards" class="rewards"></div>
+        </section>
+
+    </main>
+
+    <footer>
+        Keep going. One sentence a day. ✨
+    </footer>
+
+</div>
+
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+
+</body>
+</html>
