@@ -45,7 +45,7 @@ async function loadData() {
 if (data.success) {
     // ... code cập nhật số streak, best_streak hiện có của bạn ...
     renderSentenceHistory(data.activities);
-} 
+}   
 
 // Tính số ngày học trong tháng hiện tại
 function loadMonthStats(dates) {
