@@ -41,7 +41,11 @@ async function loadData() {
 
     loadMonthStats(data.dates);
 }
-
+    // Ví dụ trong hàm xử lý dữ liệu từ /api/state (và /api/complete):
+if (data.success) {
+    // ... code cập nhật số streak, best_streak hiện có của bạn ...
+    renderSentenceHistory(data.activities);
+} 
 
 // Tính số ngày học trong tháng hiện tại
 function loadMonthStats(dates) {
