@@ -287,4 +287,251 @@ function getTodayKey() {
     const now = new Date();
     const year = now.getFullYear();
     const month = String(now.getMonth() + 1).padStart(2, "0");
-    const day = String(now.getDate()).padStart(2
+    const day = String(now.getDate()).padStart(2, "0");
+
+    return `${year}-${month}-${day}`;
+}
+
+function setText(id, value) {
+    const el = document.getElementById(id);
+    if (el) el.textContent = value;
+}
+
+function addSecondsWithXP(currentData, deltaSeconds) {
+    if (deltaSeconds <= 0 || deltaSeconds > MAX_BACKGROUND_GAP_SECONDS) {
+        return currentData;
+    }
+
+    const oldWholeMinutes = Math.floor(currentData.seconds / 60);
+    const updatedSeconds = currentData.seconds + deltaSeconds;
+    const newWholeMinutes = Math.floor(updatedSeconds / 60);
+
+    return {
+        ...currentData,
+        seconds: updatedSeconds,
+        xp: currentData.xp + Math.max(0, newWholeMinutes - oldWholeMinutes)
+    };
+}
+
+function saveFocusData(timestamp = Date.now()) {
+    focusData.lastUpdatedAt = timestamp;
+    localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify(focusData)
+    );
+}
+
+function loadFocusData() {
+    const today = getTodayKey();
+    const now = Date.now();
+
+    try {
+        const saved = JSON.parse(
+            localStorage.getItem(STORAGE_KEY)
+        );
+
+        if (saved && saved.date === today) {
+            let baseData = {
+                date: today,
+                seconds: Number(saved.seconds) || 0,
+                xp: Number(saved.xp) || 0,
+                claimed: Array.isArray(saved.claimed) ? saved.claimed : [],
+                lastUpdatedAt: Number(saved.lastUpdatedAt) || now
+            };
+
+            const awaySeconds = (now - baseData.lastUpdatedAt) / 1000;
+            baseData = addSecondsWithXP(baseData, awaySeconds);
+            baseData.lastUpdatedAt = now;
+
+            return baseData;
+        }
+    } catch (error) {
+        console.error("Không đọc được dữ liệu XP:", error);
+    }
+
+    return {
+        date: today,
+        seconds: 0,
+        xp: 0,
+        claimed: [],
+        lastUpdatedAt: now
+    };
+}
+
+let focusData = loadFocusData();
+let lastFocusTime = Date.now();
+
+function formatTime(seconds) {
+    const hours = Math.floor(seconds / 3600);
+    const minutes = Math.floor((seconds % 3600) / 60);
+    const remainingSeconds = Math.floor(seconds % 60);
+
+    return [
+        hours,
+        minutes,
+        remainingSeconds
+    ].map(value => String(value).padStart(2, "0")).join(":");
+}
+
+function getLevel(xp) {
+    const level = Math.floor(xp / 100) + 1;
+    const currentXP = xp % 100;
+
+    return {
+        level,
+        currentXP,
+        nextXP: 100
+    };
+}
+
+function updateFocusUI() {
+    setText("focus-timer", formatTime(focusData.seconds));
+    setText("xp-total", focusData.xp + " XP");
+
+    const levelInfo = getLevel(focusData.xp);
+    const levelTitle =
+        levelInfo.level === 1 ? "Beginner" :
+        levelInfo.level === 2 ? "Learner" :
+        levelInfo.level === 3 ? "Explorer" :
+        levelInfo.level === 4 ? "Achiever" :
+        "Master";
+
+    setText("level-name", `Level ${levelInfo.level} - ${levelTitle}`);
+    setText("xp-next", `${levelInfo.currentXP} / 100 XP`);
+
+    const progressEl = document.getElementById("xp-progress-fill");
+    if (progressEl) {
+        progressEl.style.width = levelInfo.currentXP + "%";
+    }
+
+    setText(
+        "focus-status",
+        document.visibilityState === "visible"
+            ? "● Đang tập trung"
+            : "● Chạy nền (khác tab)"
+    );
+}
+
+function showFocusReward(milestone) {
+    const icon = document.getElementById("time-toast-icon");
+    const title = document.getElementById("time-toast-title");
+    const toastMessage = document.getElementById("time-toast-message");
+    const toast = document.getElementById("time-toast");
+
+    if (!icon || !title || !toastMessage || !toast) return;
+
+    icon.textContent = milestone.icon;
+    title.textContent = milestone.title;
+    toastMessage.textContent =
+        milestone.message + ` Bạn nhận được +${milestone.bonus} XP!`;
+
+    toast.classList.add("show");
+}
+
+function checkMilestones() {
+    milestones.forEach(milestone => {
+        if (
+            focusData.seconds >= milestone.time &&
+            !focusData.claimed.includes(milestone.time)
+        ) {
+            focusData.claimed.push(milestone.time);
+            focusData.xp += milestone.bonus;
+
+            saveFocusData();
+            showFocusReward(milestone);
+        }
+    });
+}
+
+function closeTimeToast() {
+    const toast = document.getElementById("time-toast");
+    if (toast) toast.classList.remove("show");
+}
+
+function updateFocusTimer() {
+    const now = Date.now();
+
+    if (focusData.date !== getTodayKey()) {
+        focusData = {
+            date: getTodayKey(),
+            seconds: 0,
+            xp: 0,
+            claimed: [],
+            lastUpdatedAt: now
+        };
+        lastFocusTime = now;
+        updateFocusUI();
+        saveFocusData(now);
+        return;
+    }
+
+    const elapsed = (now - lastFocusTime) / 1000;
+    focusData = addSecondsWithXP(focusData, elapsed);
+    lastFocusTime = now;
+
+    checkMilestones();
+    updateFocusUI();
+    saveFocusData(now);
+}
+
+document.addEventListener("visibilitychange", () => {
+    updateFocusTimer();
+});
+
+window.addEventListener("pagehide", () => {
+    updateFocusTimer();
+});
+
+setInterval(updateFocusTimer, 1000);
+
+function updateVietnamClock() {
+    const el = document.getElementById("vn-datetime");
+    if (!el) return;
+    const now = new Date();
+    const formatted = new Intl.DateTimeFormat("vi-VN", {
+        timeZone: "Asia/Ho_Chi_Minh",
+        weekday: "long",
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: false
+    }).format(now);
+    el.textContent = "Việt Nam: " + formatted;
+}
+
+updateVietnamClock();
+setInterval(updateVietnamClock, 1000);
+
+checkMilestones();
+updateFocusUI();
+saveFocusData();
+
+function renderSentenceHistory(activities = []) {
+    const listEl = document.getElementById("sentence-history-list");
+    if (!listEl) return;
+
+    if (!Array.isArray(activities) || activities.length === 0) {
+        listEl.innerHTML = '<li class="history-empty">Chưa có câu nào được lưu.</li>';
+        return;
+    }
+
+    listEl.innerHTML = activities
+        .map((item) => {
+            const dateText = item.activity_date || "";
+            const sentenceText = item.sentence ? `"${item.sentence}"` : "(Không có nội dung câu)";
+            const badgeText = item.recovered ? " · Khôi phục" : "";
+            return `
+                <li class="history-item">
+                    <span class="history-date">${dateText}${badgeText}</span>
+                    <p class="history-sentence">${sentenceText}</p>
+                </li>
+            `;
+        })
+        .join("");
+}
+
+// Tải dữ liệu khi mở website
+loadData();
