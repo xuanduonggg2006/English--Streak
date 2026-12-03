@@ -241,7 +241,9 @@ function startSpeaking() {
 }
 
 
-speakButton.addEventListener("click", startSpeaking);
+if (speakButton) {
+    speakButton.addEventListener("click", startSpeaking);
+}
 
 // ==================================
 // ENGLISH STREAK - FOCUS & XP SYSTEM
@@ -249,3 +251,40 @@ speakButton.addEventListener("click", startSpeaking);
 
 const STORAGE_KEY = "english_streak_focus_v2";
 const MAX_BACKGROUND_GAP_SECONDS = 4 * 60 * 60; // Chặn cộng dồn quá dài nếu máy ngủ đông
+
+const milestones = [
+    {
+        time: 10 * 60,
+        bonus: 5,
+        icon: "🌱",
+        title: "TUYỆT VỜI!",
+        message: "Bạn đã tập trung 10 phút. Một khởi đầu đáng tự hào!"
+    },
+    {
+        time: 30 * 60,
+        bonus: 10,
+        icon: "🔥",
+        title: "QUÁ ĐÁNG NỂ!",
+        message: "30 phút tập trung! Bạn đang thực sự nghiêm túc với tiếng Anh!"
+    },
+    {
+        time: 60 * 60,
+        bonus: 20,
+        icon: "🚀",
+        title: "XUẤT SẮC!",
+        message: "Một tiếng đồng hồ! Sự kiên trì của bạn thật đáng ngưỡng mộ!"
+    },
+    {
+        time: 120 * 60,
+        bonus: 40,
+        icon: "🏆",
+        title: "HUYỀN THOẠI!",
+        message: "Hai tiếng tập trung! Một thành tích tuyệt vời. Hãy nghỉ ngơi một chút nhé!"
+    }
+];
+
+function getTodayKey() {
+    const now = new Date();
+    const year = now.getFullYear();
+    const month = String(now.getMonth() + 1).padStart(2, "0");
+    const day = String(now.getDate()).padStart(2
